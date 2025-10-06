@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>英検準1級単熟語EX　単語テスト</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/wanakana/wanakana.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --duo-green: #58cc02;
+      --duo-green-dark: #58a700;
+      --duo-blue: #1cb0f6;
+      --duo-blue-dark: #1899d6;
+      --duo-red: #ea2b2b;
+      --duo-red-dark: #c82424; /* Added for red button active state */
+      --duo-yellow-light: rgba(254, 219, 0, 0.1);
+      --duo-green-light: rgba(88, 204, 2, 0.15);
+      --duo-blue-light: rgba(28, 176, 246, 0.1);
+      --duo-gray-light: #f7f7f7;
+      --duo-gray-border: #e5e5e5;
+      --white: #ffffff;
+      --dark-text: #4c4c4c;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+      color: var(--dark-text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: hidden;
+      background-color: var(--duo-gray-light);
+      background-image:
+        radial-gradient(circle 50vmax at 10% 20%, var(--duo-green-light), transparent 50%),
+        radial-gradient(circle 40vmax at 90% 85%, var(--duo-blue-light), transparent 50%),
+        radial-gradient(circle 35vmax at 50% 50%, var(--duo-yellow-light), transparent 45%);
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    /* ▼▼▼ [変更] Duolingo風の配色に戻しました ▼▼▼ */
+    header {
+      background: var(--duo-green);
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--duo-gray-border);
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    #title {
+      flex-grow: 1;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--white);
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+    }
+    /* ▲▲▲ ▲▲▲ */
+    #start-screen, .quiz-container {
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 40px;
+      background: var(--white);
+      border-radius: 16px;
+      border: 2px solid var(--duo-gray-border);
+      opacity: 0;
+    }
+    .animate-in {
+      animation: fadeInUp 0.5s 0.1s ease-out forwards;
+    }
+    .feedback-animate {
+      animation: popIn 0.4s ease-out forwards;
+    }
+    #start-screen h1 {
+      font-size: 32px;
+      font-weight: 900;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #start-screen p {
+      font-size: 18px;
+      color: var(--dark-text);
+      margin-bottom: 30px;
+    }
+    #username {
+      padding: 12px 15px;
+      font-size: 18px;
+      font-family: 'Nunito', sans-serif;
+      font-weight: 700;
+      width: 300px;
+      border: 2px solid var(--duo-gray-border);
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto 20px;
+      transition: all 0.2s ease;
+    }
+    #username:focus {
+      outline: none;
+      border-color: var(--duo-blue);
+    }
+    .quiz-container {
+      width: 100%;
+      min-height: 550px;
+      box-sizing: border-box;
+    }
+    .input-field {
+      margin: 10px;
+      padding: 10px 15px;
+      font-size: 20px;
+      font-weight: 700;
+      width: 250px;
+      border: 2px solid var(--duo-gray-border);
+      border-radius: 12px;
+      transition: all 0.2s ease;
+    }
+    .input-field:focus {
+      outline: none;
+      border-color: var(--duo-blue);
+    }
+    .input-field:disabled {
+      background-color: #f2f2f2;
+      color: #999;
+    }
+    .button {
+      position: relative;
+      margin: 10px 5px;
+      padding: 12px 24px;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      border-radius: 16px;
+      color: white;
+      transition: top 0.1s ease, background 0.2s ease;
+    }
+    .button.btn-green {
+      background: var(--duo-green);
+      border-bottom: 4px solid var(--duo-green-dark);
+    }
+    .button.btn-blue {
+      background: var(--duo-blue);
+      border-bottom: 4px solid var(--duo-blue-dark);
+    }
+    .button.btn-red { /* Added for consistency */
+      background: var(--duo-red);
+      border-bottom: 4px solid var(--duo-red-dark);
+    }
+    .button:active {
+      top: 2px;
+      border-bottom-width: 2px;
+    }
+    .button:disabled {
+      background: #ccc;
+      border-bottom: 4px solid #999;
+      cursor: not-allowed;
+      top: 0;
+    }
+    .button:disabled:active {
+      top: 0;
+      border-bottom-width: 4px;
+    }
+    #header-buttons-container {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    #header-buttons-container div { margin-bottom: 5px; }
+    #header-buttons-container div:last-child { margin-bottom: 0; }
+    #toggleHistoryBtn { display: none; }
+    .circle-button {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      margin-left: 8px;
+      font-size: 16px;
+      border-bottom: 2px solid var(--duo-green-dark);
+    }
+    .circle-button:active {
+      top: 1px;
+      border-bottom-width: 1px;
+    }
+    .hidden { display: none; }
+    #question {
+      font-size: 28px;
+      font-weight: 900;
+      margin-bottom: 15px;
+    }
+    #question .jp-translation {
+      font-size: 18px;
+      color: var(--dark-text);
+      margin-top: 8px;
+      font-weight: 400;
+    }
+    #translation { font-size: 18px; margin-top: 20px; line-height: 1.6; }
+    #input-wrapper {
+      position: relative;
+      min-height: 60px;
+      margin: 20px 0;
+    }
+    #feedback {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(160px, -50%);
+      width: 200px;
+      text-align: left;
+      font-size: 24px;
+      font-weight: 900;
+      opacity: 0;
+    }
+    #feedback.correct { color: var(--duo-green); }
+    #feedback.incorrect { color: var(--duo-red); }
+    .progress-bar {
+      height: 20px;
+      background-color: var(--duo-gray-border);
+      border-radius: 10px;
+      margin-top: 20px;
+      overflow: hidden;
+      padding: 4px;
+    }
+    .progress {
+      height: 100%;
+      width: 0%;
+      background: var(--duo-green);
+      border-radius: 8px;
+      transition: width 0.4s ease-in-out;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.2);
+    }
+    #history-container {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      max-height: 250px;
+      overflow-y: auto;
+      background-color: var(--white);
+      border-top: 2px solid var(--duo-gray-border);
+      padding: 10px;
+      box-sizing: border-box;
+      text-align: left;
+      transform: translateY(100%);
+      transition: transform 0.3s ease-in-out;
+      z-index: 100;
+    }
+    #history-container.show { transform: translateY(0); }
+    #history-container h2 {
+      margin-top: 0;
+      margin-bottom: 10px;
+      text-align: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 900;
+    }
+    #history-list { list-style: none; padding: 0; margin: 0; }
+    #history-list li {
+      background-color: var(--white);
+      padding: 10px;
+      border-bottom: 1px solid var(--duo-gray-border);
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    #history-list li:hover { background-color: var(--duo-gray-light); }
+    #clearHistoryBtn {
+      font-size: 12px;
+      padding: 4px 8px;
+      background-color: var(--duo-red);
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-left: 15px;
+    }
+    #historySearchInput {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+    }
+    #closeHistoryBtn {
+      position: absolute;
+      top: 5px;
+      right: 10px;
+      font-size: 28px;
+      font-weight: bold;
+      color: #888;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      line-height: 1;
+    }
+    #closeHistoryBtn:hover { color: #000; }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes popIn {
+      0% { transform: translate(160px, -50%) scale(0.8); opacity: 0; }
+      80% { transform: translate(160px, -50%) scale(1.1); opacity: 1; }
+      100% { transform: translate(160px, -50%) scale(1); opacity: 1; }
+    }
+    @media (max-width: 768px) {
+      body { padding-bottom: 10px; }
+      header { flex-direction: column; padding: 10px 5px; }
+      #title {
+        font-size: 22px;
+        margin-bottom: 10px;
+      }
+      #header-buttons-container { align-items: center; }
+      .button { padding: 10px 12px; font-size: 14px; }
+      #start-screen, .quiz-container { width: 95%; margin: 15px auto; padding: 20px; min-height: 0; }
+      #start-screen h1 { font-size: 24px; }
+      #username, .input-field { width: 90%; box-sizing: border-box; font-size: 18px; }
+      #question { font-size: 22px; }
+      #feedback { position: static; transform: none; text-align: center; width: 100%; margin-top: 10px; font-size: 20px; }
+      @keyframes popIn {
+          0% { transform: scale(0.8); opacity: 0; }
+          80% { transform: scale(1.1); opacity: 1; }
+          100% { transform: scale(1); opacity: 1; }
+      }
+      #input-wrapper { min-height: 0; display: flex; flex-direction: column; align-items: center; }
+      #history-container { max-height: 40%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hidden">
+    <div id="title">英検準1級単熟語EX　第2回(51-100)</div>
+    <div id="header-buttons-container">
+      <div id="top-row-buttons">
+        <button class="button btn-blue" id="toggleHistoryBtn">履歴</button>
+        <button class="button btn-blue hidden" id="backToStartBtn">最初に戻る</button>
+        <button class="button btn-blue hidden" id="retryBtn">間違えた問題に再挑戦</button>
+      </div>
+      <div id="bottom-row-buttons">
+        <button class="button btn-blue hidden" id="pdfBtn">PDFをダウンロード</button>
+        <button class="button btn-blue hidden" id="wrongPdfBtn">間違えた単語をPDF化</button>
+        <button class="button btn-blue hidden" id="downloadAllBtn">全単語リストをPDF化</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="start-screen" class="animate-in">
+    <h1>英検準1級単熟語EX　第2回(51-100)</h1>
+    <p>Please enter your name to start the quiz.</p>
+    <input type="text" id="username" placeholder="名前を入力">
+    <button class="button btn-green" id="startBtn" disabled>クイズ開始</button>
+  </div>
+
+  <div class="quiz-container hidden">
+    <div id="question"></div>
+    <div id="input-wrapper">
+      <div id="inputs"></div>
+      <div id="feedback"></div>
+    </div>
+    <button class="button btn-green" id="submitBtn">決定</button>
+    <button class="button btn-blue hidden" id="prevBtn">前へ</button>
+    <button class="button btn-green hidden" id="nextBtn">次へ</button>
+    <button class="button btn-blue hidden" id="showAllBtn">結果をすべて表示</button>
+    <div id="translation"></div>
+    <div class="progress-bar" id="progressBar">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div id="scoreBoard"></div>
+  </div>
+
+  <div id="history-container">
+    <button id="closeHistoryBtn" title="閉じる">&times;</button>
+    <h2>プレイ履歴<button id="clearHistoryBtn" class="button btn-red">全て消去</button></h2>
+    <input type="search" id="historySearchInput" placeholder="名前や日付で履歴を検索...">
+    <ul id="history-list"></ul>
+  </div>
+
+  <script>
+    const allQuestions =[
+  {
+    "sentence": "His health began to ___ rapidly.",
+    "answers": ["deteriorate"],
+    "translation": "His health began to deteriorate rapidly.",
+    "jpTranslation": "彼の健康は急速に悪化し始めた。",
+    "blanksTranslation": ["悪化する、低下する"]
+  },
+  {
+    "sentence": "She is an ___ businesswoman.",
+    "answers": ["astute"],
+    "translation": "She is an astute businesswoman.",
+    "jpTranslation": "彼女は抜け目のないビジネスウーマンだ。",
+    "blanksTranslation": ["抜け目のない、機敏な"]
+  },
+  {
+    "sentence": "This is a ___ problem that we need to address.",
+    "answers": ["perennial"],
+    "translation": "This is a perennial problem that we need to address.",
+    "jpTranslation": "これは私たちが対処する必要のある、長年の問題だ。",
+    "blanksTranslation": ["長続きする、多年生の"]
+  },
+  {
+    "sentence": "She is a very ___ student.",
+    "answers": ["diligent"],
+    "translation": "She is a very diligent student.",
+    "jpTranslation": "彼女はとても勤勉な学生だ。",
+    "blanksTranslation": ["勤勉な、熱心な"]
+  },
+  {
+    "sentence": "Our company is ___ with a large corporation.",
+    "answers": ["affiliated"],
+    "translation": "Our company is affiliated with a large corporation.",
+    "jpTranslation": "当社は大企業と提携しています。",
+    "blanksTranslation": ["提携する、加入する"]
+  },
+  {
+    "sentence": "The police used tear gas to ___ the crowd.",
+    "answers": ["disperse"],
+    "translation": "The police used tear gas to disperse the crowd.",
+    "jpTranslation": "警察は群衆を解散させるために催涙ガスを使用した。",
+    "blanksTranslation": ["〜を分散させる、散らす"]
+  },
+  {
+    "sentence": "He was forced to ___ his control of the company.",
+    "answers": ["relinquish"],
+    "translation": "He was forced to relinquish his control of the company.",
+    "jpTranslation": "彼は会社の経営権を手放すことを余儀なくされた。",
+    "blanksTranslation": ["〜を放棄する、手放す"]
+  },
+  {
+    "sentence": "The success of the project is ___ on funding.",
+    "answers": ["contingent"],
+    "translation": "The success of the project is contingent on funding.",
+    "jpTranslation": "そのプロジェクトの成功は資金次第だ。",
+    "blanksTranslation": ["〜次第である、不測の"]
+  },
+  {
+    "sentence": "The company was declared ___.",
+    "answers": ["insolvent"],
+    "translation": "The company was declared insolvent.",
+    "jpTranslation": "その会社は破産を宣告された。",
+    "blanksTranslation": ["破産した、支払い不能な"]
+  },
+  {
+    "sentence": "A storm is ___.",
+    "answers": ["imminent"],
+    "translation": "A storm is imminent.",
+    "jpTranslation": "嵐が差し迫っている。",
+    "blanksTranslation": ["差し迫った、切迫した"]
+  },
+  {
+    "sentence": "She is very ___ in her work.",
+    "answers": ["meticulous"],
+    "translation": "She is very meticulous in her work.",
+    "jpTranslation": "彼女は仕事に非常に細心の注意を払っている。",
+    "blanksTranslation": ["細心の注意を払った、几帳面な"]
+  },
+  {
+    "sentence": "The restaurant always becomes ___ during the dinner rush.",
+    "answers": ["hectic"],
+    "translation": "The restaurant always becomes hectic during the dinner rush.",
+    "jpTranslation": "混雑する夕食の時間帯、そのレストランはいつも大忙しになる。",
+    "blanksTranslation": ["慌ただしい"]
+  },
+  {
+    "sentence": "He has ___ memories of his trip to Paris.",
+    "answers": ["vivid"],
+    "translation": "He has vivid memories of his trip to Paris.",
+    "jpTranslation": "彼にはパリ旅行の鮮やかな記憶がある。",
+    "blanksTranslation": ["生き生きとした"]
+  },
+  {
+    "sentence": "Thankfully, the main structure remained ___ after the hurricane.",
+    "answers": ["intact"],
+    "translation": "Thankfully, the main structure remained intact after the hurricane.",
+    "jpTranslation": "ありがたいことに、ハリケーンのあとも建物の骨組みは無傷のままだった。",
+    "blanksTranslation": ["損なわれていない"]
+  },
+  {
+    "sentence": "Students must ___ to all school rules.",
+    "answers": ["conform"],
+    "translation": "Students must conform to all school rules.",
+    "jpTranslation": "学生たちはあらゆる校則に従わなければならない。",
+    "blanksTranslation": ["(規則などに)従う"]
+  },
+  {
+    "sentence": "The bridge ___ with the force of the wind.",
+    "answers": ["swayed"],
+    "translation": "The bridge swayed with the force of the wind.",
+    "jpTranslation": "風が吹いてその橋は揺れた。",
+    "blanksTranslation": ["揺れる"]
+  },
+  {
+    "sentence": "The lawyer took a ___ lunch before his next appointment.",
+    "answers": ["hasty"],
+    "translation": "The lawyer took a hasty lunch before his next appointment.",
+    "jpTranslation": "弁護士は次のアポイントメントの前に慌ただしい昼食を取った。",
+    "blanksTranslation": ["急ぎの"]
+  },
+  {
+    "sentence": "They ___ duties within the team each work shift.",
+    "answers": ["rotate"],
+    "translation": "They rotate duties within the team each work shift.",
+    "jpTranslation": "彼らは勤務シフトごとにチーム内で職務を交替している。",
+    "blanksTranslation": ["(~を)交替する"]
+  },
+  {
+    "sentence": "Her ___ action saved the company from bankruptcy.",
+    "answers": ["decisive"],
+    "translation": "Her decisive action saved the company from bankruptcy.",
+    "jpTranslation": "彼女の決定的な行動が会社を倒産から救った。",
+    "blanksTranslation": ["決定的な"]
+  },
+  {
+    "sentence": "She ___ a small box in her pocket.",
+    "answers": ["concealed"],
+    "translation": "She concealed a small box in her pocket.",
+    "jpTranslation": "彼女はポケットに小さな箱を隠し持っていた。",
+    "blanksTranslation": ["〜を隠す"]
+  },
+  {
+    "sentence": "The police ___ the area after the explosion.",
+    "answers": ["cordoned off"],
+    "translation": "The police cordoned off the area after the explosion.",
+    "jpTranslation": "爆発のあと、警察はその地域を封鎖した。",
+    "blanksTranslation": ["〜を封鎖する"]
+  },
+  {
+    "sentence": "The country has a strict ___ against smoking in public.",
+    "answers": ["prohibition"],
+    "translation": "The country has a strict prohibition against smoking in public.",
+    "jpTranslation": "その国では、公共の場所での喫煙が厳しく禁止されている。",
+    "blanksTranslation": ["禁止(令)"]
+  },
+  {
+    "sentence": "This organization is committed to the ___ of wildlife.",
+    "answers": ["preservation"],
+    "translation": "This organization is committed to the preservation of wildlife.",
+    "jpTranslation": "この組織は野生生物の保護に熱心に取り組んでいる。",
+    "blanksTranslation": ["保護、保存"]
+  },
+  {
+    "sentence": "There is a ___ that the economy will grow next year.",
+    "answers": ["prospect"],
+    "translation": "There is a prospect that the economy will grow next year.",
+    "jpTranslation": "来年は景気が上向く見込みだ。",
+    "blanksTranslation": ["見込み、可能性"]
+  },
+  {
+    "sentence": "It is ___ to see a doctor when you are sick.",
+    "answers": ["sensible"],
+    "translation": "It is sensible to see a doctor when you are sick.",
+    "jpTranslation": "病気のときは、医者に診てもらうのが賢明だ。",
+    "blanksTranslation": ["賢明な、分別のある"]
+  },
+  {
+    "sentence": "His ___ behavior has caused a lot of problems at work.",
+    "answers": ["reckless"],
+    "translation": "His reckless behavior has caused a lot of problems at work.",
+    "jpTranslation": "彼の無謀な振る舞いは、職場で多くの問題を引き起こしている。",
+    "blanksTranslation": ["無謀な、向こう見ずな"]
+  },
+  {
+    "sentence": "This company is known for its ___ business practices.",
+    "answers": ["ethical"],
+    "translation": "This company is known for its ethical business practices.",
+    "jpTranslation": "この会社は倫理的な商習慣で知られている。",
+    "blanksTranslation": ["倫理的な"]
+  },
+  {
+    "sentence": "The hotel ___ to the needs of business travelers.",
+    "answers": ["caters"],
+    "translation": "The hotel caters to the needs of business travelers.",
+    "jpTranslation": "そのホテルは、ビジネス出張者のニーズに応えている。",
+    "blanksTranslation": ["(要求などに)応える"]
+  },
+  {
+    "sentence": "The people ___ on that show are all historical figures.",
+    "answers": ["portrayed"],
+    "translation": "The people portrayed on that show are all historical figures.",
+    "jpTranslation": "あの番組で描かれている人々は、すべて歴史上の人物だ。",
+    "blanksTranslation": ["〜を描写する"]
+  },
+  {
+    "sentence": "Thankfully, there were no ___ in the accident on the highway.",
+    "answers": ["fatalities"],
+    "translation": "Thankfully, there were no fatalities in the accident on the highway.",
+    "jpTranslation": "幸いにも、幹線道路での事故で死者は出なかった。",
+    "blanksTranslation": ["死亡者(数)"]
+  },
+  {
+    "sentence": "The offer was ___, but he decided to keep his current job.",
+    "answers": ["tempting"],
+    "translation": "The offer was tempting, but he decided to keep his current job.",
+    "jpTranslation": "そのオファーは魅力的だったが、彼は今の仕事を続けることにした。",
+    "blanksTranslation": ["魅力的な"]
+  },
+  {
+    "sentence": "Several ___ escaped from the prison last week.",
+    "answers": ["inmates"],
+    "translation": "Several inmates escaped from the prison last week.",
+    "jpTranslation": "先週、数人の受刑者が刑務所から脱走した。",
+    "blanksTranslation": ["囚人"]
+  },
+  {
+    "sentence": "He had to take a ___ because of the road construction.",
+    "answers": ["detour"],
+    "translation": "He had to take a detour because of the road construction.",
+    "jpTranslation": "道路工事のため、彼は迂回しなければならなかった。",
+    "blanksTranslation": ["回り道"]
+  },
+  {
+    "sentence": "The professor is ___ to his research.",
+    "answers": ["dedicated"],
+    "translation": "The professor is dedicated to his research.",
+    "jpTranslation": "教授は自身の研究に打ち込んでいる。",
+    "blanksTranslation": ["献身的な"]
+  },
+  {
+    "sentence": "Many ancient ___ are kept in the museum.",
+    "answers": ["relics"],
+    "translation": "Many ancient relics are kept in the museum.",
+    "jpTranslation": "その博物館には、多くの古代の遺物が保管されている。",
+    "blanksTranslation": ["遺物"]
+  },
+  {
+    "sentence": "Education is ___ until the end of junior high school here.",
+    "answers": ["compulsory"],
+    "translation": "Education is compulsory until the end of junior high school here.",
+    "jpTranslation": "ここでは、中学校卒業まで義務教育だ。",
+    "blanksTranslation": ["義務的な"]
+  },
+  {
+    "sentence": "You must be careful of (______), especially in the summer.",
+    "answers": ["dehydration"],
+    "translation": "You must be careful of dehydration, especially in the summer.",
+    "jpTranslation": "特に夏場は脱水症状に気をつけなければならない。",
+    "blanksTranslation": ["脱水(症状)"]
+  },
+  {
+    "sentence": "The army ___ the area from enemy forces.",
+    "answers": ["liberated"],
+    "translation": "The army liberated the area from enemy forces.",
+    "jpTranslation": "軍隊はその地域を敵軍から解放した。",
+    "blanksTranslation": ["〜を自由にする、解放する"]
+  },
+  {
+    "sentence": "Climbing Mount Everest is considered to be a ___ journey.",
+    "answers": ["perilous"],
+    "translation": "Climbing Mount Everest is considered to be a perilous journey.",
+    "jpTranslation": "エベレスト登山は、危険な旅だと考えられている。",
+    "blanksTranslation": ["危険な"]
+  },
+  {
+    "sentence": "She won some awards for her ___ novels about past scientists.",
+    "answers": ["biographical"],
+    "translation": "She won some awards for her biographical novels about past scientists.",
+    "jpTranslation": "彼女は、過去の科学者についての伝記小説でいくつかの賞を受賞した。",
+    "blanksTranslation": ["伝記の"]
+  },
+  {
+    "sentence": "His shoes were ___, so he took them off before getting in the car.",
+    "answers": ["filthy"],
+    "translation": "His shoes were filthy, so he took them off before getting in the car.",
+    "jpTranslation": "靴がとても汚れていたので、彼は車に乗る前に脱いだ。",
+    "blanksTranslation": ["汚い、不潔な"]
+  },
+  {
+    "sentence": "It took months for the two parties to reach an ___.",
+    "answers": ["accord"],
+    "translation": "It took months for the two parties to reach an accord.",
+    "jpTranslation": "両者が合意に達するのに何か月もかかった。",
+    "blanksTranslation": ["一致、合意"]
+  },
+  {
+    "sentence": "The contract you signed with us is ___.",
+    "answers": ["binding"],
+    "translation": "The contract you signed with us is binding.",
+    "jpTranslation": "あなたが当社と締結した契約には拘束力があります。",
+    "blanksTranslation": ["拘束力のある"]
+  },
+  {
+    "sentence": "In the case of a disaster, please ___ with staff instructions.",
+    "answers": ["comply"],
+    "translation": "In the case of a disaster, please comply with staff instructions.",
+    "jpTranslation": "災害時は係員の指示に従ってください。",
+    "blanksTranslation": ["(要求・希望などに)従う、応じる"]
+  },
+  {
+    "sentence": "He was ___ that his book got on the bestseller list.",
+    "answers": ["stunned"],
+    "translation": "He was stunned that his book got on the bestseller list.",
+    "jpTranslation": "彼は自分の本がベストセラーリストに載ってあぜんとした。",
+    "blanksTranslation": ["あぜんとした"]
+  },
+  {
+    "sentence": "She let her license expire, so it is now ___.",
+    "answers": ["invalid"],
+    "translation": "She let her license expire, so it is now invalid.",
+    "jpTranslation": "彼女は免許を失効してしまったので、現在それは無効だ。",
+    "blanksTranslation": ["無効の、効力のない"]
+  },
+  {
+    "sentence": "This security alarm is designed to react if any ___ enter.",
+    "answers": ["intruders"],
+    "translation": "This security alarm is designed to react if any intruders enter.",
+    "jpTranslation": "この警報機は、侵入者が入ってきた場合に反応するように設計されている。",
+    "blanksTranslation": ["侵入者、乱入者"]
+  },
+  {
+    "sentence": "The company's new product line was ___ last night.",
+    "answers": ["unveiled"],
+    "translation": "The company's new product line was unveiled last night.",
+    "jpTranslation": "その会社の新ブランドが昨夜発表された。",
+    "blanksTranslation": ["〜を初公開する、発表する"]
+  }
+];
+
+    const CORRECT_PASSWORD = '1234';
+
+    let playerName = '';
+    let questions = [];
+    let current = 0, score = 0;
+    let lastAnsweredIndex = -1;
+    let userAnswers = [], incorrectQuestions = [], retryMode = false, wrongAnswers = [];
+    let keyupLock = false;
+    let titleClickCount = 0;
+    let titleClickTimer = null;
+    let englishVoices = [];
+
+    const header = document.querySelector("header");
+    const startScreen = document.getElementById("start-screen");
+    const startBtn = document.getElementById("startBtn");
+    const usernameInput = document.getElementById("username");
+    const quizContainer = document.querySelector(".quiz-container");
+    const mainTitle = document.getElementById("title");
+    const startScreenTitle = document.querySelector("#start-screen h1");
+    const qEl = document.getElementById("question");
+    const inputEl = document.getElementById("inputs");
+    const feedbackEl = document.getElementById("feedback");
+    const translationEl = document.getElementById("translation");
+    const scoreBoard = document.getElementById("scoreBoard");
+    const pdfBtn = document.getElementById("pdfBtn");
+    const wrongPdfBtn = document.getElementById("wrongPdfBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const showAllBtn = document.getElementById("showAllBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const progressBar = document.getElementById("progressBar");
+    const progressEl = document.getElementById("progress");
+    const downloadAllBtn = document.getElementById("downloadAllBtn");
+    const backToStartBtn = document.getElementById("backToStartBtn");
+    const prevBtn = document.getElementById("prevBtn");
+    const toggleHistoryBtn = document.getElementById("toggleHistoryBtn");
+    const historyContainer = document.getElementById("history-container");
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const historySearchInput = document.getElementById("historySearchInput");
+    const closeHistoryBtn = document.getElementById("closeHistoryBtn");
+
+    function loadQuestion() {
+      quizContainer.classList.remove('animate-in');
+      void quizContainer.offsetWidth;
+      quizContainer.classList.add('animate-in');
+      retryBtn.classList.add("hidden");
+      prevBtn.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      showAllBtn.classList.add("hidden");
+      qEl.style.marginBottom = "";
+      translationEl.style.marginTop = "";
+      const q = questions[current];
+      qEl.innerHTML = `<div>Q${current + 1} / ${questions.length}: ${q.sentence}</div><div class="jp-translation">${q.jpTranslation}</div>`;
+      inputEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      feedbackEl.classList.remove('feedback-animate');
+      translationEl.textContent = "";
+      q.answers.forEach((_, i) => {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "input-field";
+        inp.id = "ans" + i;
+        inputEl.appendChild(inp);
+      });
+      const inputs = document.querySelectorAll(".input-field");
+      inputs[0].focus();
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener("keydown", e => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (idx < inputs.length - 1) {
+              inputs[idx + 1].focus();
+            } else {
+              keyupLock = true;
+              checkAnswer();
+            }
+          }
+        });
+      });
+      if (userAnswers[current]) {
+        inputs.forEach((inp, i) => {
+          inp.value = userAnswers[current].user[i] || "";
+        });
+      }
+      submitBtn.classList.remove("hidden");
+      const progressPercentage = (questions.length > 1) ? Math.round((current / (questions.length - 1)) * 100) : 0;
+      progressEl.style.width = `${progressPercentage}%`;
+    }
+
+    function recalculateScore() {
+      score = userAnswers.filter(answer => {
+        if (!answer) return false;
+        const q = allQuestions.find(q => q.sentence === answer.question);
+        if (!q) return false;
+        return answer.user.every((userAns, i) => (userAns || "").toLowerCase() === (q.answers[i] || "").toLowerCase());
+      }).length;
+    }
+
+    function checkAnswer() {
+      const q = questions[current];
+      let correct = true, answersGiven = [];
+      q.answers.forEach((ans, i) => {
+        const userAns = document.getElementById("ans" + i).value.trim();
+        answersGiven.push(userAns);
+        if (userAns.toLowerCase() !== ans.toLowerCase()) correct = false;
+      });
+      userAnswers[current] = { question: q.sentence, user: answersGiven };
+      if (!retryMode) {
+        recalculateScore();
+      }
+      if (!correct) {
+        if (!incorrectQuestions.some(item => item.sentence === q.sentence)) incorrectQuestions.push(q);
+        if (!wrongAnswers.some(item => item.sentence === q.sentence)) wrongAnswers.push(q);
+      } else {
+        incorrectQuestions = incorrectQuestions.filter(item => item.sentence !== q.sentence);
+        wrongAnswers = wrongAnswers.filter(item => item.sentence !== q.sentence);
+      }
+      lastAnsweredIndex = Math.max(lastAnsweredIndex, current);
+      displayAnsweredQuestion(current);
+    }
+
+    function loadNextNewQuestion() {
+      current++;
+      loadQuestion();
+    }
+
+    function displayAnsweredQuestion(index) {
+      current = index;
+      const q = questions[index];
+      const recordedEntry = userAnswers[index];
+      qEl.innerHTML = `<div>Q${current + 1} / ${questions.length}: ${q.sentence}</div><div class="jp-translation">${q.jpTranslation}</div>`;
+      inputEl.innerHTML = "";
+      q.answers.forEach((_, i) => {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "input-field";
+        inp.id = "ans" + i;
+        inputEl.appendChild(inp);
+      });
+      const inputs = inputEl.querySelectorAll(".input-field");
+      inputs.forEach((inp, i) => {
+        inp.value = recordedEntry.user[i] || "";
+        inp.disabled = true;
+        const wasThisPartCorrect = (recordedEntry.user[i] || "").toLowerCase() === (q.answers[i] || "").toLowerCase();
+        inp.style.borderColor = wasThisPartCorrect ? 'var(--duo-green)' : 'var(--duo-red)';
+        inp.style.borderWidth = '2px';
+      });
+      submitBtn.classList.add("hidden");
+      const userWasCorrect = recordedEntry.user.every((ans, i) => (ans || "").toLowerCase() === (q.answers[i] || "").toLowerCase());
+      feedbackEl.className = "feedback-animate";
+      feedbackEl.textContent = userWasCorrect ? "✅ 正解！" : "❌ 不正解";
+      feedbackEl.classList.add(userWasCorrect ? "correct" : "incorrect");
+      let highlighted = q.translation;
+      q.answers.forEach(ans => {
+        highlighted = highlighted.replace(new RegExp(`\\b${ans}\\b`, "gi"), `<span style="font-weight: 900; color: red;">${ans}</span>`);
+      });
+      translationEl.innerHTML = `
+        <p><b>英文:</b> ${highlighted} <button class="button circle-button btn-green" onclick="speak('${q.translation.replace(/"/g, '')}')">🔊</button></p>
+        <p><b>答え:</b> ${q.answers.join(", ")} ${q.answers.map(ans => `<button class="button circle-button btn-green" onclick="speak('${ans}')">🔊</button>`).join(" ")}</p>
+        <p><b>日本語訳:</b> ${q.blanksTranslation.join(", ")}</p>
+      `;
+      const isLastQuestion = index === questions.length - 1;
+      prevBtn.classList.toggle("hidden", index <= 0);
+      showAllBtn.classList.toggle("hidden", !(isLastQuestion && current === lastAnsweredIndex));
+      nextBtn.classList.toggle("hidden", isLastQuestion);
+    }
+
+    function goToPreviousQuestion() {
+      if (current > 0) {
+        current--;
+        loadQuestion();
+      }
+    }
+
+    function handleNextClick() {
+      if (current < lastAnsweredIndex) {
+        displayAnsweredQuestion(current + 1);
+      } else {
+        loadNextNewQuestion();
+      }
+    }
+
+    function showAllResults() {
+      progressBar.classList.add("hidden");
+      recalculateScore();
+      const finalScoreText = retryMode ? `${score} / ${questions.length}` : `${score} / ${allQuestions.length}`;
+      savePlayHistory(playerName, finalScoreText);
+      displayPlayHistory();
+      scoreBoard.textContent = `スコア: ${finalScoreText}`;
+      qEl.textContent = "全結果";
+      inputEl.innerHTML = "";
+      feedbackEl.textContent = "";
+      translationEl.innerHTML = "";
+      qEl.style.marginBottom = "0";
+      translationEl.style.marginTop = "5px";
+      translationEl.innerHTML = `<p style="margin: 0;"><b>名前:</b> ${playerName}</p><p><b>スコア:</b> ${finalScoreText}</p>`;
+      userAnswers.forEach((entry, idx) => {
+        if (!entry) return;
+        const originalQuestion = allQuestions.find(q => q.sentence === entry.question);
+        if (!originalQuestion) return;
+        let highlightedSentence = originalQuestion.translation;
+        originalQuestion.answers.forEach(ans => {
+          highlightedSentence = highlightedSentence.replace(new RegExp(`\\b(${ans})\\b`, 'gi'), `<span style="font-weight: 900; color: red;">$1</span>`);
+        });
+        const userAnswersGiven = entry.user.join(", ");
+        const isAnswerCorrect = entry.user.every((ans, i) => (ans || "").toLowerCase() === (originalQuestion.answers[i] || "").toLowerCase());
+        let yourAnswerHTML = isAnswerCorrect ? `<p style="margin: 5px 0;"><b>あなたの回答:</b> ${userAnswersGiven} <span style="color: var(--duo-green);">✅</span></p>` : `<p style="margin: 5px 0;"><b>あなたの回答:</b> <span style="color: var(--duo-red);">${userAnswersGiven || "(無回答)"}</span> ❌</p>`;
+        const div = document.createElement("div");
+        div.style.cssText = "text-align: left; margin: 15px 10px; border-bottom: 1px solid #eee; padding-bottom: 10px;";
+        div.innerHTML = `<p style="margin: 5px 0;"><b>Q${idx + 1}:</b> ${highlightedSentence}</p><p style="margin: 5px 0; color: #555; font-size: 14px;"><b>和訳:</b> ${originalQuestion.jpTranslation}</p>${yourAnswerHTML}`;
+        translationEl.appendChild(div);
+      });
+      pdfBtn.classList.remove("hidden");
+      backToStartBtn.classList.remove("hidden");
+      if (wrongAnswers.length > 0) wrongPdfBtn.classList.remove("hidden");
+      if (incorrectQuestions.length > 0) {
+        retryBtn.textContent = `間違えた ${incorrectQuestions.length} 問に再挑戦`;
+        retryBtn.classList.remove("hidden");
+      } else {
+        retryBtn.classList.add("hidden");
+      }
+      showAllBtn.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      prevBtn.classList.add("hidden");
+    }
+
+    function savePlayHistory(name, scoreText) {
+      const date = new Date();
+      const formattedDate = `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${date.getHours()}:${String(date.getMinutes()).padStart(2, '0')}`;
+      const newRecord = { name, score: scoreText, date: formattedDate, results: JSON.parse(JSON.stringify(userAnswers)) };
+      const history = JSON.parse(localStorage.getItem('quizPlayHistory')) || [];
+      history.unshift(newRecord);
+      localStorage.setItem('quizPlayHistory', JSON.stringify(history));
+    }
+
+    function displayPlayHistory(searchTerm = '') {
+      let history = JSON.parse(localStorage.getItem('quizPlayHistory')) || [];
+      const historyList = document.getElementById('history-list');
+      const lowerCaseSearchTerm = searchTerm.toLowerCase();
+      if (lowerCaseSearchTerm) {
+        history = history.filter(record => `[${record.date}] ${record.name} - スコア: ${record.score}`.toLowerCase().includes(lowerCaseSearchTerm));
+      }
+      historyList.innerHTML = '';
+      history.forEach(record => {
+        const listItem = document.createElement('li');
+        listItem.textContent = `[${record.date}] ${record.name} - スコア: ${record.score}`;
+        listItem.title = 'この結果をPDFでダウンロード';
+        listItem.addEventListener('click', () => downloadHistoryPDF(record));
+        historyList.appendChild(listItem);
+      });
+    }
+
+    function initQuiz() {
+      lastAnsweredIndex = -1;
+      score = 0;
+      userAnswers = [];
+      incorrectQuestions = [];
+      wrongAnswers = [];
+      questions = [...allQuestions];
+      loadProgress();
+      shuffle(questions);
+      current = 0;
+      loadQuestion();
+    }
+
+    function restartQuiz() {
+      window.location.reload();
+    }
+
+    function retryIncorrect() {
+      if (incorrectQuestions.length === 0) return;
+      lastAnsweredIndex = -1;
+      score = 0;
+      userAnswers = [];
+      wrongAnswers = [];
+      questions = [...incorrectQuestions];
+      incorrectQuestions = [];
+      retryMode = true;
+      scoreBoard.textContent = "";
+      progressBar.classList.remove("hidden");
+      pdfBtn.classList.add("hidden");
+      wrongPdfBtn.classList.add("hidden");
+      retryBtn.classList.add("hidden");
+      backToStartBtn.classList.add("hidden");
+      quizContainer.classList.remove("hidden");
+      header.classList.remove("hidden");
+      current = 0;
+      loadQuestion();
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+    }
+
+    function saveProgress() {
+      localStorage.setItem('eikenQuizIncorrect', JSON.stringify(incorrectQuestions.map(q => q.sentence)));
+    }
+
+    function loadProgress() {
+      try {
+        const savedIncorrect = localStorage.getItem('eikenQuizIncorrect');
+        if (savedIncorrect) {
+          const incorrectSentences = JSON.parse(savedIncorrect);
+          if (Array.isArray(incorrectSentences)) {
+            const loadedIncorrect = allQuestions.filter(q => incorrectSentences.includes(q.sentence));
+            if (loadedIncorrect.length > 0) {
+              incorrectQuestions = loadedIncorrect;
+              retryBtn.textContent = `間違えた ${incorrectQuestions.length} 問に再挑戦`;
+              retryBtn.classList.remove("hidden");
+            }
+          }
+        }
+      } catch (e) {
+        console.error("保存データの読み込みに失敗しました:", e);
+        localStorage.removeItem('eikenQuizIncorrect');
+      }
+    }
+
+    function loadVoices() {
+      englishVoices = speechSynthesis.getVoices().filter(voice => voice.lang.startsWith('en-'));
+    }
+
+    if (speechSynthesis.onvoiceschanged !== undefined) {
+      speechSynthesis.onvoiceschanged = loadVoices;
+    }
+    loadVoices();
+
+    /* ▼▼▼ [変更] 音声再生が途切れるバグを修正 ▼▼▼ */
+    function speak(text) {
+      if (speechSynthesis.speaking) {
+        speechSynthesis.cancel();
+      }
+      // A short timeout helps prevent a race condition bug in some browsers (like Chrome)
+      // where cancel() also cancels the new utterance if called too closely together.
+      setTimeout(() => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        if (englishVoices.length > 0) {
+          let selectedVoice = englishVoices.find(v => v.lang === "en-US" && v.name.includes("Female")) ||
+                              englishVoices.find(v => v.lang === "en-US") ||
+                              englishVoices[0];
+          u.voice = selectedVoice;
+        }
+        speechSynthesis.speak(u);
+      }, 50);
+    }
+    /* ▲▲▲ ▲▲▲ */
+
+    function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let usernameForPdf = wanakana.isJapanese(playerName) ? wanakana.toRomaji(playerName) : playerName;
+      const finalScoreText = retryMode ? `${score} / ${questions.length}` : `${score} / ${allQuestions.length}`;
+      doc.setFontSize(14);
+      doc.text("Quiz Results", 10, 10);
+      if (usernameForPdf) doc.text(`Name: ${usernameForPdf}`, 10, 20);
+      doc.text(`Score: ${finalScoreText}`, 10, 30);
+      let y = 40;
+      userAnswers.forEach((entry, idx) => {
+        if (!entry) return;
+        const originalQuestion = allQuestions.find(q => q.sentence === entry.question);
+        if(!originalQuestion) return;
+        
+        const linesQ = doc.splitTextToSize(`Q${idx + 1}: ${originalQuestion.sentence}`, 180);
+        doc.text(linesQ, 10, y); y += linesQ.length * 7;
+        const linesU = doc.splitTextToSize(`Your Answer: ${entry.user.join(", ")}`, 180);
+        doc.text(linesU, 10, y); y += linesU.length * 7;
+        const linesC = doc.splitTextToSize(`Correct Answer: ${originalQuestion.answers.join(", ")}`, 180);
+        doc.text(linesC, 10, y); y += linesC.length * 7 + 5;
+        if (y > 270) { doc.addPage(); y = 20; }
+      });
+      doc.save("quiz_results.pdf");
+    }
+
+    function downloadWrongPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(14);
+      doc.text("Wrong Vocabulary Results", 10, 10);
+      let y = 20;
+      wrongAnswers.forEach((q, idx) => {
+        const linesQ = doc.splitTextToSize(`${idx + 1}. ${q.sentence}`, 180);
+        doc.text(linesQ, 10, y); y += linesQ.length * 8;
+        const linesA = doc.splitTextToSize(`Answer: ${q.answers.join(", ")}`, 180);
+        doc.text(linesA, 10, y); y += linesA.length * 8 + 5;
+        if (y > 270) { doc.addPage(); y = 20; }
+      });
+      doc.save("Wrong-vocab.pdf");
+    }
+
+    function downloadHistoryPDF(historyRecord) {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      let usernameForPdf = wanakana.isJapanese(historyRecord.name) ? wanakana.toRomaji(historyRecord.name) : historyRecord.name;
+      doc.setFontSize(16);
+      doc.text("Quiz Results", 105, 15, null, null, "center");
+      doc.setFontSize(12);
+      doc.text(`Name: ${usernameForPdf}`, 10, 25);
+      doc.text(`Score: ${historyRecord.score}`, 10, 32);
+      doc.text(`Date: ${historyRecord.date}`, 10, 39);
+      let y = 50;
+      historyRecord.results.forEach((entry, idx) => {
+        if (!entry) return;
+        const originalQuestion = allQuestions.find(q => q.sentence === entry.question);
+        if(!originalQuestion) return;
+
+        if (y > 270) {
+          doc.addPage();
+          y = 20;
+        }
+        const isCorrect = entry.user.every((ans, i) => (ans || "").toLowerCase() === (originalQuestion.answers[i] || "").toLowerCase());
+        doc.setFontSize(12);
+        doc.text(`Q${idx + 1}: ${originalQuestion.sentence}`, 10, y); y += 7;
+        doc.setFontSize(10);
+        doc.setTextColor(isCorrect ? '#28a745' : '#dc3545');
+        doc.text(`Your Answer: ${entry.user.join(", ") || "(no answer)"}`, 15, y); y += 7;
+        if (!isCorrect) {
+          doc.setTextColor('#333333');
+          doc.text(`Correct Answer: ${originalQuestion.answers.join(", ")}`, 15, y); y += 7;
+        }
+        y += 5;
+      });
+      const datePart = historyRecord.date.replace(/[/:\s]/g, '-');
+      const namePart = usernameForPdf.replace(/\s/g, '_');
+      doc.save(`${datePart}-${namePart}.pdf`);
+    }
+
+    function downloadAllQuestionsPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFontSize(16);
+      doc.text("Eiken Pre-1 Vocabulary List", 10, 15);
+      let y = 25;
+      doc.setFontSize(12);
+      allQuestions.forEach((q, idx) => {
+        if (y > 270) { doc.addPage(); y = 20; }
+        const questionText = `${idx + 1}. ${q.sentence.replace('___', `[ ${q.answers[0]} ]`)}`;
+        const linesQ = doc.splitTextToSize(questionText, 180);
+        doc.text(linesQ, 10, y);
+        y += linesQ.length * 7 + 5;
+      });
+      doc.save("Eiken-Pre-1-Vocab-List.pdf");
+    }
+    
+    // --- Event Listeners ---
+    pdfBtn.onclick = downloadPDF;
+    wrongPdfBtn.onclick = downloadWrongPDF;
+    submitBtn.onclick = checkAnswer;
+    nextBtn.onclick = handleNextClick;
+    prevBtn.onclick = goToPreviousQuestion;
+    showAllBtn.onclick = showAllResults;
+    retryBtn.onclick = retryIncorrect;
+    downloadAllBtn.onclick = downloadAllQuestionsPDF;
+    backToStartBtn.onclick = restartQuiz;
+
+    toggleHistoryBtn.addEventListener('click', () => {
+      if (historyContainer.classList.contains('show')) {
+        historyContainer.classList.remove('show');
+      } else {
+        const inputPassword = prompt('パスワードを入力してください:');
+        if (inputPassword === null) return;
+        if (inputPassword === CORRECT_PASSWORD) {
+          historyContainer.classList.add('show');
+        } else {
+          alert('パスワードが違います。');
+        }
+      }
+    });
+
+    closeHistoryBtn.onclick = () => {
+      historyContainer.classList.remove('show');
+    };
+
+    clearHistoryBtn.addEventListener('click', () => {
+      const inputPassword = prompt('履歴を削除するにはパスワードを入力してください:');
+      if (inputPassword === null) return;
+      if (inputPassword === CORRECT_PASSWORD) {
+        if (confirm('本当によろしいですか？すべての履歴が完全に削除されます。')) {
+          localStorage.removeItem('quizPlayHistory');
+          historySearchInput.value = '';
+          displayPlayHistory();
+          alert('履歴を削除しました。');
+        }
+      } else {
+        alert('パスワードが違います。');
+      }
+    });
+
+    function secretClickHandler() {
+      titleClickCount++;
+      clearTimeout(titleClickTimer);
+      titleClickTimer = setTimeout(() => {
+        titleClickCount = 0;
+      }, 1500);
+      if (titleClickCount >= 5) {
+        titleClickCount = 0;
+        clearTimeout(titleClickTimer);
+        toggleHistoryBtn.click();
+      }
+    }
+
+    mainTitle.addEventListener('click', secretClickHandler);
+    startScreenTitle.addEventListener('click', secretClickHandler);
+
+    document.addEventListener('keyup', (event) => {
+      if (event.key !== 'Enter') return;
+      if (keyupLock) {
+        keyupLock = false;
+        return;
+      }
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        return;
+      }
+      if (!nextBtn.classList.contains('hidden')) {
+        handleNextClick();
+      } else if (!showAllBtn.classList.contains('hidden')) {
+        showAllResults();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      displayPlayHistory();
+    });
+
+    usernameInput.addEventListener('input', () => {
+      startBtn.disabled = usernameInput.value.trim() === '';
+    });
+
+    startBtn.addEventListener('click', () => {
+      playerName = usernameInput.value.trim();
+      startScreen.classList.remove('animate-in');
+      startScreen.classList.add('hidden');
+      quizContainer.classList.remove('hidden');
+      header.classList.remove('hidden');
+      initQuiz();
+    });
+
+    usernameInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        if (!startBtn.disabled) {
+          event.preventDefault();
+          startBtn.click();
+        }
+      }
+    });
+
+    historySearchInput.addEventListener('input', () => {
+      displayPlayHistory(historySearchInput.value);
+    });
+  </script>
+</body>
+</html>
